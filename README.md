@@ -1,6 +1,6 @@
 # CastroDev API
 
-The shared REST backend behind the CastroDev mobile portfolio. One .NET 10 service, organised in feature modules, serves six apps on Flutter, iOS and Android.
+The shared REST backend behind the CastroDev mobile portfolio. One .NET 10 service, organised in feature modules, serves seven apps on Flutter, iOS, Android and Kotlin Multiplatform.
 
 ---
 
@@ -11,7 +11,7 @@ The shared REST backend behind the CastroDev mobile portfolio. One .NET 10 servi
 | Common (users) | `/api/common/users` | all apps |
 | Finance | `/api/finance` (transactions, categories, budgets, balance, PDF/Excel export, receipt scan) | finance-tracker |
 | Habits | `/api/habits` | habit-tracker |
-| Tasks | `/api/tasks`, `/api/tasks/boards` | task-manager |
+| Tasks | `/api/tasks`, `/api/tasks/boards` | task-manager, task-manager-kmp |
 | Budget Scanner | `/api/budgetscanner` (budgets, transactions, analytics, receipt scan) | budget-scanner |
 | Recipes | `/api/recipes` (recipes, meal plan, shopping list, external import) | recipe-manager |
 | Workout | `/api/workout` (routines, sessions, body weight, analytics, external import) | workout-tracker |
@@ -67,7 +67,7 @@ tests/
 - **Every repository call is scoped by user.** Lookups take `(id, userId)`, so one user cannot read or change another user's data by guessing an id.
 - **No credentials in the repository.** The Firebase Admin SDK and Firestore use Application Default Credentials, supplied by Cloud Run or by `GOOGLE_APPLICATION_CREDENTIALS` locally. Only the public Firebase project id is in `appsettings.json`.
 - **External data behind named `HttpClient`s.** TheMealDB and Wger are imported through the API, so the apps depend on one contract instead of several third-party ones.
-- **One backend for six apps.** Business rules live on the server, so the Flutter, iOS and Android clients stay thin and behave the same.
+- **One backend for seven apps.** Business rules live on the server, so the Flutter, iOS, Android and Kotlin Multiplatform clients stay thin and behave the same.
 - **Tests with hand-written scenarios, not a mocking-heavy suite.** xUnit, Moq and FluentAssertions cover the not-found and happy paths of representative handlers; CI runs them on every push.
 
 ### Other projects in this portfolio
@@ -77,6 +77,7 @@ tests/
 | [finance-tracker](https://github.com/gcalvarez93/finance-tracker) | Flutter (iOS + Android) | Dart |
 | [habit-tracker](https://github.com/gcalvarez93/habit-tracker) | Flutter (iOS + Android) | Dart |
 | [task-manager](https://github.com/gcalvarez93/task-manager) | iOS | Swift |
+| [task-manager-kmp](https://github.com/gcalvarez93/task-manager-kmp) | Android + iOS | Kotlin Multiplatform + Swift |
 | [budget-scanner](https://github.com/gcalvarez93/budget-scanner) | iOS | Swift |
 | [recipe-manager](https://github.com/gcalvarez93/recipe-manager) | Android | Kotlin |
 | [workout-tracker](https://github.com/gcalvarez93/workout-tracker) | Android | Kotlin |
@@ -120,6 +121,7 @@ dotnet test CastroDev.Api.slnx
 - [Finance Tracker](https://github.com/gcalvarez93/finance-tracker) — Personal finance app (Flutter)
 - [Habit Tracker](https://github.com/gcalvarez93/habit-tracker) — Daily habit tracking app (Flutter)
 - [Task Manager](https://github.com/gcalvarez93/task-manager) — Board-based task management (iOS)
+- [Task Manager KMP](https://github.com/gcalvarez93/task-manager-kmp) — Board-based task management (Android + iOS, Kotlin Multiplatform)
 - [Budget Scanner](https://github.com/gcalvarez93/budget-scanner) — Budget and expense tracking (iOS)
 - [Recipe Manager](https://github.com/gcalvarez93/recipe-manager) — Recipes and meal planning (Android)
 - [Workout Tracker](https://github.com/gcalvarez93/workout-tracker) — Routines and sessions (Android)
@@ -136,7 +138,7 @@ MIT © Gabriel Castro
 
 # CastroDev API
 
-El backend REST compartido del portfolio móvil de CastroDev. Un único servicio .NET 10, organizado en módulos por feature, da servicio a seis apps en Flutter, iOS y Android.
+El backend REST compartido del portfolio móvil de CastroDev. Un único servicio .NET 10, organizado en módulos por feature, da servicio a siete apps en Flutter, iOS, Android y Kotlin Multiplatform.
 
 ---
 
@@ -147,7 +149,7 @@ El backend REST compartido del portfolio móvil de CastroDev. Un único servicio
 | Common (usuarios) | `/api/common/users` | todas las apps |
 | Finance | `/api/finance` (transacciones, categorías, presupuestos, balance, exportación PDF/Excel, escaneo de recibos) | finance-tracker |
 | Habits | `/api/habits` | habit-tracker |
-| Tasks | `/api/tasks`, `/api/tasks/boards` | task-manager |
+| Tasks | `/api/tasks`, `/api/tasks/boards` | task-manager, task-manager-kmp |
 | Budget Scanner | `/api/budgetscanner` (presupuestos, transacciones, análisis, escaneo de recibos) | budget-scanner |
 | Recipes | `/api/recipes` (recetas, plan semanal, lista de la compra, importación externa) | recipe-manager |
 | Workout | `/api/workout` (rutinas, sesiones, peso corporal, análisis, importación externa) | workout-tracker |
@@ -181,7 +183,7 @@ El backend REST compartido del portfolio móvil de CastroDev. Un único servicio
 - **Toda llamada a un repositorio está acotada al usuario.** Las búsquedas reciben `(id, userId)`, así que un usuario no puede leer ni modificar datos de otro adivinando un id.
 - **Sin credenciales en el repositorio.** El Firebase Admin SDK y Firestore usan Application Default Credentials, aportadas por Cloud Run o por `GOOGLE_APPLICATION_CREDENTIALS` en local. En `appsettings.json` solo está el id público del proyecto Firebase.
 - **Datos externos tras `HttpClient` con nombre.** TheMealDB y Wger se importan a través de la API, así que las apps dependen de un único contrato en lugar de varios de terceros.
-- **Un solo backend para seis apps.** Las reglas de negocio viven en el servidor, por lo que los clientes Flutter, iOS y Android se mantienen finos y se comportan igual.
+- **Un solo backend para siete apps.** Las reglas de negocio viven en el servidor, por lo que los clientes Flutter, iOS, Android y Kotlin Multiplatform se mantienen finos y se comportan igual.
 - **Tests con escenarios escritos a mano, no una suite basada en mocks.** xUnit, Moq y FluentAssertions cubren el caso "no encontrado" y el caso correcto de handlers representativos; la CI los ejecuta en cada push.
 
 ### Otros proyectos del portfolio
@@ -191,6 +193,7 @@ El backend REST compartido del portfolio móvil de CastroDev. Un único servicio
 | [finance-tracker](https://github.com/gcalvarez93/finance-tracker) | Flutter (iOS + Android) | Dart |
 | [habit-tracker](https://github.com/gcalvarez93/habit-tracker) | Flutter (iOS + Android) | Dart |
 | [task-manager](https://github.com/gcalvarez93/task-manager) | iOS | Swift |
+| [task-manager-kmp](https://github.com/gcalvarez93/task-manager-kmp) | Android + iOS | Kotlin Multiplatform + Swift |
 | [budget-scanner](https://github.com/gcalvarez93/budget-scanner) | iOS | Swift |
 | [recipe-manager](https://github.com/gcalvarez93/recipe-manager) | Android | Kotlin |
 | [workout-tracker](https://github.com/gcalvarez93/workout-tracker) | Android | Kotlin |
@@ -234,6 +237,7 @@ dotnet test CastroDev.Api.slnx
 - [Finance Tracker](https://github.com/gcalvarez93/finance-tracker) — App de finanzas personales (Flutter)
 - [Habit Tracker](https://github.com/gcalvarez93/habit-tracker) — App de seguimiento de hábitos (Flutter)
 - [Task Manager](https://github.com/gcalvarez93/task-manager) — Gestión de tareas por tableros (iOS)
+- [Task Manager KMP](https://github.com/gcalvarez93/task-manager-kmp) — Gestión de tareas por tableros (Android + iOS, Kotlin Multiplatform)
 - [Budget Scanner](https://github.com/gcalvarez93/budget-scanner) — Presupuestos y gastos (iOS)
 - [Recipe Manager](https://github.com/gcalvarez93/recipe-manager) — Recetas y planificación de comidas (Android)
 - [Workout Tracker](https://github.com/gcalvarez93/workout-tracker) — Rutinas y sesiones (Android)
