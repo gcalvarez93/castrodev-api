@@ -2,6 +2,7 @@
 using Api.Common.Domain.Entities;
 using Api.Common.Domain.Repositories;
 using Google.Cloud.Firestore;
+using Grpc.Core;
 
 namespace Api.Common.Infrastructure.Repositories;
 
@@ -21,6 +22,26 @@ public sealed class UserRepository(FirestoreDb db) : IUserRepository
     public async Task CreateAsync(User user)
     {
         await Collection.Document(user.Id).SetAsync(MapToDocument(user));
+    }
+
+    public async Task<(User User, bool Created)> CreateIfNotExistsAsync(User user)
+    {
+        var document = Collection.Document(user.Id);
+
+        try
+        {
+            // Firestore's Create fails with AlreadyExists if the document is already there,
+            // which makes the check-and-create a single atomic operation.
+            await document.CreateAsync(MapToDocument(user));
+            return (user, true);
+        }
+        catch (RpcException ex) when (ex.StatusCode == StatusCode.AlreadyExists)
+        {
+            var snapshot = await document.GetSnapshotAsync();
+            if (!snapshot.Exists) throw;
+
+            return (MapToDomain(snapshot.Id, snapshot.ConvertTo<UserDocument>()), false);
+        }
     }
 
     public async Task UpdateAsync(User user)

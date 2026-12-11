@@ -1,26 +1,34 @@
 // Path: src/Common/Application/UseCases/UpdateUser/UpdateUserHandler.cs
 using Api.Common.Application.DTOs;
+using Api.Common.Application.Mappings;
 using Api.Common.Domain.Entities;
 using Api.Common.Domain.Repositories;
+using ErrorOr;
 using MediatR;
 
 namespace Api.Common.Application.UseCases.UpdateUser;
 
 public sealed class UpdateUserHandler(
     IUserRepository repository
-) : IRequestHandler<UpdateUserCommand, UserResponseDto>
+) : IRequestHandler<UpdateUserCommand, ErrorOr<UserResponseDto>>
 {
-    public async Task<UserResponseDto> Handle(
+    public async Task<ErrorOr<UserResponseDto>> Handle(
         UpdateUserCommand request,
         CancellationToken cancellationToken)
     {
-        var existing = await repository.GetByIdAsync(request.UserId);
+        var identity = request.Identity;
+
+        if (string.IsNullOrWhiteSpace(identity.UserId))
+            return Error.Validation("User.InvalidId", "User id cannot be empty.");
+
+        var existing = await repository.GetByIdAsync(identity.UserId);
 
         var user = new User
         {
-            Id = request.UserId,
+            Id = identity.UserId,
             Name = request.Dto.Name,
-            Email = existing?.Email ?? string.Empty,
+            // The email comes from the verified token, never from the client payload.
+            Email = existing?.Email ?? identity.Email,
             PhotoUrl = request.Dto.PhotoUrl,
             Language = request.Dto.Language,
             Notifications = request.Dto.Notifications,
@@ -36,18 +44,6 @@ public sealed class UpdateUserHandler(
         else
             await repository.UpdateAsync(user);
 
-        return new UserResponseDto(
-            user.Id,
-            user.Name,
-            user.Email,
-            user.PhotoUrl,
-            user.Language,
-            user.Notifications,
-            user.NotificationsGeneral,
-            user.NotificationsTransactions,
-            user.NotificationsBudgets,
-            user.NotificationsReports,
-            user.CreatedAt
-        );
+        return user.ToResponseDto();
     }
 }
