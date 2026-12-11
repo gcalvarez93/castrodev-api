@@ -63,11 +63,13 @@ tests/
 - **Feature modules with Clean Architecture.** Each module has its own `Domain / Application / Infrastructure / Presentation`. The domain layer has no dependency on Firestore, so handlers are tested with mocked repositories.
 - **One handler per use case, through MediatR.** Endpoints only read the user, send a command or query and map the result to HTTP. The trade-off is many small files per module.
 - **Expected failures are values, not exceptions.** Handlers return `ErrorOr<T>` and the endpoint maps it (`NotFound` to `404`, and so on). The application layer does not throw for "not found", which used to surface as a `500`.
+- **Unexpected failures return a generic problem response.** A global exception handler turns anything unhandled into an RFC 9457 `application/problem+json` response with a `traceId`. The exception message is logged, never sent to the client.
 - **Authentication with Firebase ID tokens.** The API validates issuer, audience and lifetime of the JWT, and reads the `user_id` claim.
 - **Every repository call is scoped by user.** Lookups take `(id, userId)`, so one user cannot read or change another user's data by guessing an id.
 - **No credentials in the repository.** The Firebase Admin SDK and Firestore use Application Default Credentials, supplied by Cloud Run or by `GOOGLE_APPLICATION_CREDENTIALS` locally. Only the public Firebase project id is in `appsettings.json`.
 - **External data behind named `HttpClient`s.** TheMealDB and Wger are imported through the API, so the apps depend on one contract instead of several third-party ones.
 - **One backend for seven apps.** Business rules live on the server, so the Flutter, iOS, Android and Kotlin Multiplatform clients stay thin and behave the same.
+- **Scales to zero on purpose.** Cloud Run runs with no minimum instances, so there is no fixed cost while the API is idle. The trade-off is a cold start: the first request after a period without traffic is slower while an instance starts. For a portfolio backend that is the right balance; a service with steady traffic would set a minimum instance count.
 - **Tests with hand-written scenarios, not a mocking-heavy suite.** xUnit, Moq and FluentAssertions cover the not-found and happy paths of representative handlers; CI runs them on every push.
 
 ### Other projects in this portfolio
@@ -179,11 +181,13 @@ El backend REST compartido del portfolio móvil de CastroDev. Un único servicio
 - **Módulos por feature con Clean Architecture.** Cada módulo tiene su propio `Domain / Application / Infrastructure / Presentation`. El dominio no depende de Firestore, así que los handlers se prueban con repositorios simulados.
 - **Un handler por caso de uso, con MediatR.** Los endpoints solo leen el usuario, envían un comando o consulta y convierten el resultado a HTTP. El inconveniente son muchos archivos pequeños por módulo.
 - **Los fallos esperados son valores, no excepciones.** Los handlers devuelven `ErrorOr<T>` y el endpoint lo traduce (`NotFound` a `404`, etc.). La capa de aplicación no lanza excepciones por "no encontrado", que antes acababa en un `500`.
+- **Los fallos inesperados devuelven una respuesta de problema genérica.** Un manejador global de excepciones convierte cualquier error no controlado en una respuesta RFC 9457 `application/problem+json` con un `traceId`. El mensaje de la excepción se registra en el log y nunca se envía al cliente.
 - **Autenticación con ID tokens de Firebase.** La API valida emisor, audiencia y caducidad del JWT y lee el claim `user_id`.
 - **Toda llamada a un repositorio está acotada al usuario.** Las búsquedas reciben `(id, userId)`, así que un usuario no puede leer ni modificar datos de otro adivinando un id.
 - **Sin credenciales en el repositorio.** El Firebase Admin SDK y Firestore usan Application Default Credentials, aportadas por Cloud Run o por `GOOGLE_APPLICATION_CREDENTIALS` en local. En `appsettings.json` solo está el id público del proyecto Firebase.
 - **Datos externos tras `HttpClient` con nombre.** TheMealDB y Wger se importan a través de la API, así que las apps dependen de un único contrato en lugar de varios de terceros.
 - **Un solo backend para siete apps.** Las reglas de negocio viven en el servidor, por lo que los clientes Flutter, iOS, Android y Kotlin Multiplatform se mantienen finos y se comportan igual.
+- **Escala a cero a propósito.** Cloud Run funciona sin instancias mínimas, así que no hay coste fijo mientras la API está inactiva. El inconveniente es el arranque en frío: la primera petición tras un periodo sin tráfico es más lenta mientras arranca una instancia. Para un backend de portfolio es el equilibrio adecuado; un servicio con tráfico constante fijaría un mínimo de instancias.
 - **Tests con escenarios escritos a mano, no una suite basada en mocks.** xUnit, Moq y FluentAssertions cubren el caso "no encontrado" y el caso correcto de handlers representativos; la CI los ejecuta en cada push.
 
 ### Otros proyectos del portfolio
