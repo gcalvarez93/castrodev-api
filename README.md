@@ -1,5 +1,7 @@
 # CastroDev API
 
+[![CI](https://github.com/gcalvarez93/castrodev-api/actions/workflows/ci.yml/badge.svg)](https://github.com/gcalvarez93/castrodev-api/actions/workflows/ci.yml)
+
 The shared REST backend behind the CastroDev mobile portfolio. One .NET 10 service, organised in feature modules, serves seven apps on Flutter, iOS, Android and Kotlin Multiplatform.
 
 ---
@@ -153,6 +155,8 @@ MIT © Gabriel Castro
 ---
 
 # CastroDev API
+
+[![CI](https://github.com/gcalvarez93/castrodev-api/actions/workflows/ci.yml/badge.svg)](https://github.com/gcalvarez93/castrodev-api/actions/workflows/ci.yml)
 
 El backend REST compartido del portfolio móvil de CastroDev. Un único servicio .NET 10, organizado en módulos por feature, da servicio a siete apps en Flutter, iOS, Android y Kotlin Multiplatform.
 
