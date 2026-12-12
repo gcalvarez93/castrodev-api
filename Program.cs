@@ -30,16 +30,21 @@ using Api.Modules.WorkoutTracker.Presentation;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// Firebase Admin SDK
-FirebaseApp.Create(new AppOptions
+// Firebase Admin SDK and Firestore need real Google credentials. Integration tests run in the
+// "Testing" environment and register their own replacements instead.
+if (!builder.Environment.IsEnvironment("Testing"))
 {
-    Credential = GoogleCredential.GetApplicationDefault()
-});
+    // Firebase Admin SDK
+    FirebaseApp.Create(new AppOptions
+    {
+        Credential = GoogleCredential.GetApplicationDefault()
+    });
 
-// Firestore
-builder.Services.AddSingleton(_ =>
-    FirestoreDb.Create(builder.Configuration["Firebase:ProjectId"]
-        ?? throw new InvalidOperationException("Firebase:ProjectId is not configured.")));
+    // Firestore
+    builder.Services.AddSingleton(_ =>
+        FirestoreDb.Create(builder.Configuration["Firebase:ProjectId"]
+            ?? throw new InvalidOperationException("Firebase:ProjectId is not configured.")));
+}
 
 // HttpClients
 builder.Services.AddHttpClient("TheMealDB", client =>
@@ -117,3 +122,6 @@ app.MapWorkoutEndpoints();
 
 var port = Environment.GetEnvironmentVariable("PORT") ?? "8080";
 app.Run($"http://0.0.0.0:{port}");
+
+// Makes the entry point visible to WebApplicationFactory in the integration tests.
+public partial class Program { }
