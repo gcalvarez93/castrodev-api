@@ -62,4 +62,4 @@ jobs:
         run: |
           curl --fail --silent --show-error --output /dev/null \
             --retry 5 --retry-delay 5 --retry-all-errors \
-            https://castrodev-api-ypjfqugura-ew.a.run.app/swagger/index.html
+            https://castrodev-api-440067364782.europe-west1.run.app/swagger/index.html
