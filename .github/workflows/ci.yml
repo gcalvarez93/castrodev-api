@@ -5,6 +5,9 @@ on:
     branches: [main]
   pull_request:
 
+permissions:
+  contents: read
+
 jobs:
   test:
     runs-on: ubuntu-latest
@@ -23,3 +26,40 @@ jobs:
 
       - name: Test
         run: dotnet test CastroDev.Api.slnx --no-build -c Release
+
+  deploy:
+    name: Deploy to Cloud Run
+    needs: test
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-castrodev-api
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Authenticate to Google Cloud (Workload Identity Federation)
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/440067364782/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deployer@castrodev.iam.gserviceaccount.com
+
+      - uses: google-github-actions/setup-gcloud@v2
+
+      - name: Deploy
+        run: |
+          gcloud run deploy castrodev-api \
+            --project castrodev \
+            --region europe-west1 \
+            --source . \
+            --set-build-env-vars GOOGLE_BUILDABLE=api.csproj \
+            --quiet
+
+      - name: Smoke test
+        run: |
+          curl --fail --silent --show-error --output /dev/null \
+            --retry 5 --retry-delay 5 --retry-all-errors \
+            https://api.castrodev.com/swagger/index.html
